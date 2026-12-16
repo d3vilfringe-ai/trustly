@@ -124,14 +124,17 @@ function ticketPanel(negotiation) {
     new ButtonBuilder()
       .setCustomId(CUSTOM_IDS.addByIdButton)
       .setLabel('Adicionar por ID')
+      .setEmoji('🆔')
       .setStyle(ButtonStyle.Primary),
     new ButtonBuilder()
       .setCustomId(CUSTOM_IDS.findMemberButton)
       .setLabel('Buscar membro')
+      .setEmoji('🔍')
       .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId(CUSTOM_IDS.cancelButton)
       .setLabel('Cancelar negociação')
+      .setEmoji('❌')
       .setStyle(ButtonStyle.Danger),
   );
 
@@ -139,9 +142,9 @@ function ticketPanel(negotiation) {
     .addTextDisplayComponents(text(
       `## Transação ${category.name} — Adicionar Participante\n`
       + `<@${negotiation.creator_id}> — sua transação foi criada.\n`
-      + `Produto: ${category.emoji} **${category.name}**\n`
-      + 'Para iniciar, adicione o **outro participante** da negociação.\n'
-      + 'Para definir o vendedor, o vendedor deve digitar `h!pix (chave pix)` neste canal para configurar o Pix dele com o bot (quem enviar `h!pix` se torna automaticamente o **vendedor**).\n'
+      + `Produto: ${category.emoji} ${category.name}\n`
+      + 'Para iniciar, adicione o outro participante da negociação.\n'
+      + 'Para definir o vendedor, o vendedor deve digitar h!pix (chave pix) neste canal para configurar o Pix dele com o bot (quem enviar h!pix se torna automaticamente o vendedor).\n'
       + '**Adicionar por ID** · insira o ID numérico do Discord\n'
       + '**Selecionar Membro** · pesquise por nome ou apelido',
     ))

@@ -11,6 +11,7 @@ const {
   RULES,
   STAFF_CHANNEL_ID,
   STAFF_ROLE_ID,
+  TICKET_CATEGORY_ID,
   VULCANOPAY_PIX_KEY,
   VULCANOPAY_PIX_KEYS,
 } = require('../config/constants');
@@ -44,44 +45,63 @@ class MiddlemanService {
     const guild = interaction.guild;
     const botId = this.client.user.id;
     const categoryInfo = CATEGORY_META[category];
-    const channel = await guild.channels.create({
-      name: `middleman-${code.slice(3).toLowerCase()}-${categoryInfo.channelSuffix}`,
-      type: ChannelType.GuildText,
-      permissionOverwrites: [
-        {
-          id: guild.roles.everyone.id,
-          deny: [PermissionsBitField.Flags.ViewChannel],
-        },
-        {
-          id: interaction.user.id,
-          allow: [
-            PermissionsBitField.Flags.ViewChannel,
-            PermissionsBitField.Flags.SendMessages,
-            PermissionsBitField.Flags.ReadMessageHistory,
-            PermissionsBitField.Flags.AttachFiles,
-          ],
-        },
-        {
-          id: STAFF_ROLE_ID,
-          allow: [
-            PermissionsBitField.Flags.ViewChannel,
-            PermissionsBitField.Flags.SendMessages,
-            PermissionsBitField.Flags.ReadMessageHistory,
-          ],
-        },
-        {
-          id: botId,
-          allow: [
-            PermissionsBitField.Flags.ViewChannel,
-            PermissionsBitField.Flags.SendMessages,
-            PermissionsBitField.Flags.ReadMessageHistory,
-            PermissionsBitField.Flags.ManageChannels,
-            PermissionsBitField.Flags.AttachFiles,
-          ],
-        },
-      ],
-      reason: `Ticket Middleman ${code}`,
-    });
+    let channel;
+    try {
+      const parent = await guild.channels.fetch(TICKET_CATEGORY_ID);
+      if (!parent || parent.type !== ChannelType.GuildCategory) {
+        throw new Error(`A categoria de tickets ${TICKET_CATEGORY_ID} não existe ou não é uma categoria.`);
+      }
+
+      channel = await guild.channels.create({
+        name: `middleman-${code.slice(3).toLowerCase()}-${categoryInfo.channelSuffix}`,
+        type: ChannelType.GuildText,
+        parent: TICKET_CATEGORY_ID,
+        permissionOverwrites: [
+          {
+            id: guild.roles.everyone.id,
+            deny: [PermissionsBitField.Flags.ViewChannel],
+          },
+          {
+            id: interaction.user.id,
+            allow: [
+              PermissionsBitField.Flags.ViewChannel,
+              PermissionsBitField.Flags.SendMessages,
+              PermissionsBitField.Flags.ReadMessageHistory,
+              PermissionsBitField.Flags.AttachFiles,
+            ],
+          },
+          {
+            id: STAFF_ROLE_ID,
+            allow: [
+              PermissionsBitField.Flags.ViewChannel,
+              PermissionsBitField.Flags.SendMessages,
+              PermissionsBitField.Flags.ReadMessageHistory,
+            ],
+          },
+          {
+            id: botId,
+            allow: [
+              PermissionsBitField.Flags.ViewChannel,
+              PermissionsBitField.Flags.SendMessages,
+              PermissionsBitField.Flags.ReadMessageHistory,
+              PermissionsBitField.Flags.ManageChannels,
+              PermissionsBitField.Flags.AttachFiles,
+            ],
+          },
+        ],
+        reason: `Ticket Middleman ${code}`,
+      });
+    } catch (error) {
+      console.error(`[Ticket ${code}] Falha ao criar canal na categoria ${TICKET_CATEGORY_ID}`, error);
+      if (error.code === 50013) {
+        throw new Error('Não tenho permissão para criar o ticket ou configurar suas permissões.');
+      }
+      if (error.code === 10003 || error.code === 50035) {
+        throw new Error(`A categoria de tickets ${TICKET_CATEGORY_ID} não está disponível ou é inválida.`);
+      }
+      if (error.message?.includes('não existe ou não é uma categoria')) throw error;
+      throw new Error('Não foi possível criar o ticket na categoria configurada.');
+    }
 
     const now = Date.now();
     const negotiation = {
