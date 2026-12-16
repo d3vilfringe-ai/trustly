@@ -1,0 +1,22 @@
+{
+  "name": "trustly-middleman",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bot Discord de intermediação Middleman com componentes V2 e SQLite",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.80",
+    "better-sqlite3": "^12.2.0",
+    "discord.js": "^14.28.1",
+    "dotenv": "^16.6.1"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true
+  }
+}
