@@ -189,15 +189,18 @@ function pixReceivedPanel(negotiation) {
     new ButtonBuilder()
       .setCustomId(CUSTOM_IDS.setAmountButton)
       .setLabel('Informar valor')
+      .setEmoji('🔍')
       .setStyle(ButtonStyle.Primary),
   );
   return container()
+    .addTextDisplayComponents(text('## 🔍 Pix recebido'))
     .addTextDisplayComponents(text(
-      `## Pix recebido\n`
-      + `A chave/código foi enviado por <@${negotiation.seller_id}> e configurado com o bot.\n`
+      `A chave/código foi enviado por <@${negotiation.seller_id}> e configurado com o bot.\n`
       + `**ID da negociação:** \`${negotiation.code}\`\n`
-      + `**Valor:** aguardando informação de <@${negotiation.seller_id}>.\n`
-      + 'O vendedor deve registrar o valor abaixo. Depois o bot enviará chave pix da VulcanoPay, pague o valor para AQUELA chave, assim que o pagamento for confirmado o bot enviará uma mensagem no canal confirmando o pagamento.',
+      + `**Valor:** aguardando informação de <@${negotiation.seller_id}>.`,
+    ))
+    .addTextDisplayComponents(text(
+      'O vendedor deve registrar o valor abaixo. Depois o bot enviará chave pix da VulcanoPay, pague o valor para AQUELA chave, assim que o pagamento for confirmado o bot enviará uma mensagem no canal confirmando o pagamento.',
     ))
     .addActionRowComponents(button);
 }
