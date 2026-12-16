@@ -1,20 +1,37 @@
-const { createCanvas, loadImage } = require('@napi-rs/canvas');
+const path = require('node:path');
+const { createCanvas, GlobalFonts, loadImage } = require('@napi-rs/canvas');
+
+const BRAND_MARK_PATH = path.join(__dirname, '../assets/trustly-mark.png');
+const FONT_FAMILY = 'Trustly Sans';
+
+GlobalFonts.registerFromPath(
+  path.join(__dirname, '../assets/LiberationSans-Regular.ttf'),
+  FONT_FAMILY,
+);
+GlobalFonts.registerFromPath(
+  path.join(__dirname, '../assets/LiberationSans-Bold.ttf'),
+  FONT_FAMILY,
+);
 
 async function loadAvatar(user) {
   return loadImage(user.displayAvatarURL({ extension: 'png', size: 256 }));
 }
 
 async function generateFinalCard({ negotiation, buyer, seller, formattedAmount }) {
-  const [buyerAvatar, sellerAvatar] = await Promise.all([
+  const [buyerAvatar, sellerAvatar, brandMark] = await Promise.all([
     loadAvatar(buyer),
     loadAvatar(seller),
+    loadImage(BRAND_MARK_PATH),
   ]);
-  const canvas = createCanvas(1200, 630);
+  const canvas = createCanvas(1040, 650);
   const context = canvas.getContext('2d');
 
   drawBackground(context);
+  drawDiagonalLines(context);
   drawCard(context);
-  drawHeader(context, negotiation.code);
+  drawDiagonalLinesInsideCard(context);
+  drawCardBorder(context);
+  drawHeader(context, negotiation.code, brandMark);
   drawAmount(context, formattedAmount);
   drawParticipants(context, buyerAvatar, sellerAvatar, buyer, seller);
 
@@ -22,171 +39,169 @@ async function generateFinalCard({ negotiation, buyer, seller, formattedAmount }
 }
 
 function drawBackground(context) {
-  const background = context.createLinearGradient(0, 0, 1200, 630);
-  background.addColorStop(0, '#0B1221');
-  background.addColorStop(1, '#10192D');
+  const background = context.createLinearGradient(0, 0, 1040, 650);
+  background.addColorStop(0, '#101B31');
+  background.addColorStop(1, '#0B1221');
   context.fillStyle = background;
-  context.fillRect(0, 0, 1200, 630);
+  context.fillRect(0, 0, 1040, 650);
+}
 
-  context.save();
-  context.beginPath();
-  context.rect(0, 0, 1200, 630);
-  context.clip();
-  context.strokeStyle = 'rgba(140, 168, 216, 0.045)';
+function drawDiagonalLines(context) {
+  context.strokeStyle = 'rgba(57, 91, 137, 0.62)';
   context.lineWidth = 1;
-  for (let offset = -630; offset < 1500; offset += 42) {
+  for (const startX of [835, 869, 903]) {
     context.beginPath();
-    context.moveTo(offset, 630);
-    context.lineTo(offset + 630, 0);
+    context.moveTo(startX, 0);
+    context.lineTo(startX - 367, 650);
     context.stroke();
   }
-  context.restore();
 }
 
 function drawCard(context) {
-  const card = { x: 34, y: 30, width: 1132, height: 570, radius: 28 };
-  const fill = context.createLinearGradient(card.x, card.y, card.x, card.y + card.height);
-  fill.addColorStop(0, 'rgba(16, 25, 45, 0.97)');
-  fill.addColorStop(1, 'rgba(11, 18, 33, 0.97)');
-  context.fillStyle = fill;
-  roundedRect(context, card.x, card.y, card.width, card.height, card.radius);
+  context.fillStyle = '#0B111E';
+  roundedRect(context, 24, 24, 992, 603, 26);
   context.fill();
+}
 
-  context.strokeStyle = 'rgba(140, 168, 216, 0.22)';
+function drawDiagonalLinesInsideCard(context) {
+  context.save();
+  roundedRect(context, 24, 24, 992, 603, 26);
+  context.clip();
+  drawDiagonalLines(context);
+  context.restore();
+}
+
+function drawCardBorder(context) {
+  context.strokeStyle = '#293B55';
   context.lineWidth = 1.5;
-  roundedRect(context, card.x, card.y, card.width, card.height, card.radius);
+  roundedRect(context, 24, 24, 992, 603, 26);
   context.stroke();
 }
 
-function drawHeader(context, code) {
-  drawBrandIcon(context, 98, 91);
+function drawHeader(context, code, brandMark) {
+  context.drawImage(brandMark, 63, 61, 64, 64);
 
   context.textAlign = 'left';
   context.textBaseline = 'alphabetic';
-  context.fillStyle = '#F4F7FC';
-  context.font = '700 31px sans-serif';
-  context.fillText('Middleman finalizado', 151, 91);
-  context.fillStyle = '#96A8C4';
-  context.font = '500 17px sans-serif';
-  context.fillText('Trustly MM', 153, 119);
+  context.fillStyle = '#F3F4F7';
+  context.font = `700 40px "${FONT_FAMILY}"`;
+  context.fillText('Middleman finalizado', 151, 89);
+  context.fillStyle = '#BCC9DC';
+  context.font = `500 25px "${FONT_FAMILY}"`;
+  context.fillText('Trustly MM', 151, 120);
 
-  context.font = '700 17px sans-serif';
-  const badgeWidth = Math.max(168, context.measureText(code).width + 38);
-  const badgeX = 1128 - badgeWidth;
-  context.fillStyle = 'rgba(140, 168, 216, 0.10)';
-  roundedRect(context, badgeX, 70, badgeWidth, 44, 22);
+  context.font = `700 26px "${FONT_FAMILY}"`;
+  const badgeWidth = Math.max(216, context.measureText(code).width + 44);
+  const badgeX = 976 - badgeWidth;
+  context.fillStyle = '#172B45';
+  roundedRect(context, badgeX, 69, badgeWidth, 52, 26);
   context.fill();
-  context.strokeStyle = 'rgba(140, 168, 216, 0.30)';
-  context.lineWidth = 1;
-  roundedRect(context, badgeX, 70, badgeWidth, 44, 22);
+  context.strokeStyle = '#3E6799';
+  context.lineWidth = 1.5;
+  roundedRect(context, badgeX, 69, badgeWidth, 52, 26);
   context.stroke();
-  context.fillStyle = '#DCE6F5';
+  context.fillStyle = '#91B9F5';
   context.textAlign = 'center';
-  context.fillText(code, badgeX + badgeWidth / 2, 98);
+  context.fillText(code, badgeX + badgeWidth / 2, 103);
 
-  context.strokeStyle = 'rgba(170, 190, 220, 0.16)';
-  context.lineWidth = 1;
-  context.beginPath();
-  context.moveTo(76, 151);
-  context.lineTo(1124, 151);
-  context.stroke();
-}
-
-function drawBrandIcon(context, x, y) {
-  context.save();
-  context.strokeStyle = '#8CA8D8';
+  context.strokeStyle = '#26374F';
   context.lineWidth = 1.5;
   context.beginPath();
-  context.arc(x, y, 27, 0, Math.PI * 2);
+  context.moveTo(64, 155);
+  context.lineTo(977, 155);
   context.stroke();
-
-  context.fillStyle = '#8CA8D8';
-  context.beginPath();
-  context.arc(x - 8, y - 6, 4, 0, Math.PI * 2);
-  context.arc(x + 8, y - 6, 4, 0, Math.PI * 2);
-  context.fill();
-
-  context.lineWidth = 3;
-  context.lineCap = 'round';
-  context.beginPath();
-  context.moveTo(x - 14, y + 8);
-  context.lineTo(x - 4, y + 2);
-  context.lineTo(x + 2, y + 7);
-  context.lineTo(x + 9, y + 1);
-  context.lineTo(x + 15, y + 6);
-  context.stroke();
-  context.restore();
 }
 
 function drawAmount(context, formattedAmount) {
   context.textAlign = 'center';
-  context.fillStyle = '#AAB9D0';
-  context.font = '500 18px sans-serif';
-  context.fillText('Valor negociado', 600, 211);
-  context.fillStyle = '#F8FAFC';
-  context.font = '700 58px sans-serif';
-  context.fillText(formattedAmount, 600, 285);
+  context.fillStyle = '#91B9F5';
+  context.font = `500 29px "${FONT_FAMILY}"`;
+  context.fillText('Valor negociado', 520, 213);
+
+  const horizontalScale = 0.936;
+  let fontSize = 99;
+  do {
+    context.font = `700 ${fontSize}px sans-serif`;
+    if (context.measureText(formattedAmount).width * horizontalScale <= 900 || fontSize <= 48) break;
+    fontSize -= 2;
+  } while (fontSize > 48);
+  context.fillStyle = '#F4F5F7';
+  context.save();
+  context.translate(520, 0);
+  context.scale(horizontalScale, 1);
+  context.fillText(formattedAmount, 0, 309);
+  context.restore();
 }
 
 function drawParticipants(context, buyerAvatar, sellerAvatar, buyer, seller) {
-  const box = { x: 82, y: 340, width: 1036, height: 222, radius: 24 };
-  context.fillStyle = 'rgba(7, 13, 25, 0.36)';
+  const box = { x: 64, y: 356, width: 913, height: 246, radius: 18 };
+  context.fillStyle = '#0B111E';
   roundedRect(context, box.x, box.y, box.width, box.height, box.radius);
   context.fill();
-  context.strokeStyle = 'rgba(140, 168, 216, 0.18)';
-  context.lineWidth = 1;
+  context.strokeStyle = '#2B3D57';
+  context.lineWidth = 1.5;
   roundedRect(context, box.x, box.y, box.width, box.height, box.radius);
   context.stroke();
 
-  const buyerX = 300;
-  const sellerX = 900;
-  const avatarY = 408;
-  const avatarRadius = 43;
+  const buyerX = 293;
+  const sellerX = 748;
+  const avatarY = 441;
+  const avatarRadius = 63;
   drawConnection(context, buyerX, sellerX, avatarY, avatarRadius);
   drawCircularAvatar(context, buyerAvatar, buyerX, avatarY, avatarRadius);
   drawCircularAvatar(context, sellerAvatar, sellerX, avatarY, avatarRadius);
-  drawArrow(context, 600, avatarY);
+  drawArrow(context, 520, avatarY);
 
   context.textAlign = 'center';
-  context.fillStyle = '#8CA8D8';
-  context.font = '600 15px sans-serif';
-  context.fillText('Comprador', buyerX, 482);
-  context.fillText('Vendedor', sellerX, 482);
-  context.fillStyle = '#F0F4FA';
-  context.font = '600 19px sans-serif';
-  context.fillText(fitText(context, buyer.globalName || buyer.username, 330), buyerX, 516);
-  context.fillText(fitText(context, seller.globalName || seller.username, 330), sellerX, 516);
+  context.fillStyle = '#91B9F5';
+  context.font = `600 26px "${FONT_FAMILY}"`;
+  context.fillText('Comprador', buyerX, 534);
+  context.fillText('Vendedor', sellerX, 534);
+  context.fillStyle = '#F0F1F4';
+  context.font = `700 35px "${FONT_FAMILY}"`;
+  context.fillText(fitText(context, buyer.globalName || buyer.username, 430), buyerX, 575);
+  context.fillText(fitText(context, seller.globalName || seller.username, 430), sellerX, 575);
 }
 
 function drawConnection(context, buyerX, sellerX, y, avatarRadius) {
-  context.strokeStyle = 'rgba(140, 168, 216, 0.34)';
+  context.strokeStyle = '#435A79';
   context.lineWidth = 2;
   context.beginPath();
-  context.moveTo(buyerX + avatarRadius + 14, y);
-  context.lineTo(568, y);
-  context.moveTo(632, y);
-  context.lineTo(sellerX - avatarRadius - 14, y);
+  context.moveTo(buyerX + avatarRadius, y);
+  context.lineTo(495, y);
+  context.moveTo(545, y);
+  context.lineTo(sellerX - avatarRadius, y);
   context.stroke();
 }
 
 function drawArrow(context, x, y) {
-  context.fillStyle = '#18243A';
+  context.fillStyle = '#0D1627';
   context.beginPath();
-  context.arc(x, y, 23, 0, Math.PI * 2);
+  context.arc(x, y, 25, 0, Math.PI * 2);
   context.fill();
-  context.strokeStyle = 'rgba(140, 168, 216, 0.45)';
-  context.lineWidth = 1;
+  context.strokeStyle = '#4B6D99';
+  context.lineWidth = 1.5;
   context.stroke();
 
-  context.fillStyle = '#DCE6F5';
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.font = '700 24px sans-serif';
-  context.fillText('→', x, y - 1);
-  context.textBaseline = 'alphabetic';
+  context.strokeStyle = '#91B9F5';
+  context.lineWidth = 3;
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
+  context.beginPath();
+  context.moveTo(x - 10, y);
+  context.lineTo(x + 10, y);
+  context.lineTo(x + 2, y - 8);
+  context.moveTo(x + 10, y);
+  context.lineTo(x + 2, y + 8);
+  context.stroke();
 }
 
 function drawCircularAvatar(context, image, x, y, radius) {
+  context.fillStyle = '#080D17';
+  context.beginPath();
+  context.arc(x, y, radius + 4, 0, Math.PI * 2);
+  context.fill();
+
   context.save();
   context.beginPath();
   context.arc(x, y, radius, 0, Math.PI * 2);
@@ -194,7 +209,7 @@ function drawCircularAvatar(context, image, x, y, radius) {
   context.drawImage(image, x - radius, y - radius, radius * 2, radius * 2);
   context.restore();
 
-  context.strokeStyle = 'rgba(140, 168, 216, 0.75)';
+  context.strokeStyle = '#4B6D99';
   context.lineWidth = 2;
   context.beginPath();
   context.arc(x, y, radius + 1, 0, Math.PI * 2);
