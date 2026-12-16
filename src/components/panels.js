@@ -64,13 +64,22 @@ function panelHome() {
 
   return container()
     .addTextDisplayComponents(text('## Solicitar Middleman'))
+    .addSeparatorComponents(
+      new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+    )
     .addMediaGalleryComponents(bannerGallery())
+    .addSeparatorComponents(
+      new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+    )
     .addTextDisplayComponents(text(
       '**Taxas do MM**\n'
       + '🤝 **Middleman Geral** · R$ 10,00 abaixo de R$ 100,00; 10% a partir de R$ 100,00\n'
       + '🪙 **Middleman Robux** · 5%\n'
       + '🎁 **Middleman Nitro Gift** · R$ 3,00 fixo',
     ))
+    .addSeparatorComponents(
+      new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
+    )
     .addActionRowComponents(row)
     .addActionRowComponents(buttons);
 }
