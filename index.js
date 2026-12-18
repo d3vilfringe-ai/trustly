@@ -1,4 +1,5 @@
-require('dotenv').config();
+const path = require('node:path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const { Client, Events, GatewayIntentBits, Partials } = require('discord.js');
 const { openDatabase } = require('./src/database/db');
@@ -21,8 +22,16 @@ function registerSafeEvent(client, eventName, handler, once = false) {
 async function main() {
   const token = process.env.DISCORD_TOKEN;
   const guildId = process.env.GUILD_ID || GUILD_ID;
-  if (!token) throw new Error('DISCORD_TOKEN não foi definido no arquivo .env.');
-  if (!guildId) throw new Error('GUILD_ID não foi definido no arquivo .env.');
+  const missingConfiguration = [
+    !token && 'DISCORD_TOKEN',
+    !guildId && 'GUILD_ID',
+  ].filter(Boolean);
+  if (missingConfiguration.length > 0) {
+    throw new Error(
+      `${missingConfiguration.join(' e ')} não definido(s). `
+      + 'Copie .env.example para .env e preencha os valores, ou configure-os como variáveis de ambiente.',
+    );
+  }
 
   const db = openDatabase(process.env.DB_PATH || './data/middleman.sqlite');
   const client = new Client({

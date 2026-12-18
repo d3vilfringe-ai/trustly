@@ -4,10 +4,16 @@ Bot de Middleman para Discord.js v14, com componentes V2 e persistência SQLite.
 
 ## Configuração
 
-1. Preencha `DISCORD_TOKEN` e `GUILD_ID` no `.env`.
-2. Configure no Developer Portal os intents privilegiados **Server Members Intent** e **Message Content Intent**.
-3. Configure uma chave Pix VulcanoPay real em `VULCANOPAY_PIX_KEY`, ou forneça chaves reais separadas por vírgula em `VULCANOPAY_PIX_KEYS`. Quando houver várias, o bot seleciona uma aleatoriamente por negociação. O bot não inventa chaves Pix.
-4. Instale e inicie:
+1. Crie o arquivo local de configuração a partir do exemplo:
+
+```sh
+cp .env.example .env
+```
+
+2. Preencha `DISCORD_TOKEN` e `GUILD_ID` no `.env` (ou configure-os como variáveis/Secrets do Codespace). O `.env` é ignorado pelo Git; não publique nem compartilhe o token.
+3. Configure no Developer Portal os intents privilegiados **Server Members Intent** e **Message Content Intent**.
+4. Configure uma chave Pix VulcanoPay real em `VULCANOPAY_PIX_KEY`, ou forneça chaves reais separadas por vírgula em `VULCANOPAY_PIX_KEYS`. Quando houver várias, o bot seleciona uma aleatoriamente por negociação. O bot não inventa chaves Pix.
+5. Instale e inicie:
 
 ```sh
 npm install
